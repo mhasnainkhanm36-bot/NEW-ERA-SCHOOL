@@ -435,10 +435,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1100px) {
+@media (max-width: 1240px) {
   .mobile-menu-btn { display: flex; }
   .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--white); flex-direction: column; align-items: flex-start; gap: 16px; padding: 20px; border-bottom: 1px solid var(--border); box-shadow: var(--shadow); }
   .nav-links.open { display: flex; }
+  .nav-more { width: 100%; }
+  .more-menu { position: static; box-shadow: none; border: none; padding: 6px 0 0 14px; min-width: 0; }
 }
 
 @media (max-width: 960px) {
@@ -468,6 +470,143 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hero-slide, .program-card, .why-card, .gallery-card img { transition: none; }
+}
+
+
+/* =========================================================
+   NEW SECTIONS (menu dropdown, facilities, news, fees, downloads, careers...)
+   ========================================================= */
+
+/* ---------- Top bar social ---------- */
+.top-social { display: inline-flex; gap: 12px; margin-right: 6px; }
+.top-social a { color: #dbe6ff; font-weight: 600; }
+.top-social a:hover { color: var(--gold); }
+
+/* ---------- "More" dropdown ---------- */
+.nav-more { position: relative; }
+.more-btn { font-family: inherit; font-size: 0.92rem; font-weight: 600; color: var(--text-main); background: none; border: none; cursor: pointer; padding: 0; white-space: nowrap; transition: color 0.2s; }
+.more-btn:hover { color: var(--cyan); }
+.more-menu { display: none; position: absolute; top: calc(100% + 14px); right: -12px; min-width: 210px; flex-direction: column; background: var(--white); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 16px 36px rgba(10, 34, 89, 0.16); padding: 8px; z-index: 120; }
+.nav-more.open .more-menu { display: flex; }
+.nav-links .more-menu a:not(.btn) { padding: 9px 12px; border-radius: 8px; }
+.nav-links .more-menu a:not(.btn):hover { background: var(--cyan-light); color: var(--navy); }
+
+/* ---------- Vision & Mission ---------- */
+.vm-section { padding: 56px 0; background: linear-gradient(135deg, var(--navy-dark), var(--navy)); }
+.vm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.vm-card { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 18px; padding: 28px; color: var(--white); }
+.vm-card h3 { color: var(--gold); margin: 8px 0; font-size: 1.3rem; }
+.vm-card p { color: #dbe6ff; }
+.vm-icon { font-size: 1.8rem; }
+
+/* ---------- Feature cards (facilities, activities) ---------- */
+.feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.feature-grid.four { grid-template-columns: repeat(4, 1fr); }
+.feature-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 24px 20px; box-shadow: var(--shadow); transition: transform 0.25s; }
+.feature-card:hover { transform: translateY(-5px); }
+.feature-icon { display: flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 14px; background: var(--cyan-light); font-size: 1.6rem; margin-bottom: 12px; }
+.feature-card h4 { color: var(--navy); margin-bottom: 6px; }
+.feature-card p { font-size: 0.88rem; color: var(--text-muted); }
+
+/* ---------- Counters ---------- */
+.counters-strip { background: var(--gold); padding: 34px 0; }
+.counters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 20px; text-align: center; }
+.counter-num { display: block; font-size: 2.3rem; font-weight: 800; color: var(--navy-dark); line-height: 1.1; }
+.counter-label { font-weight: 700; color: var(--navy); font-size: 0.92rem; }
+
+/* ---------- News & events ---------- */
+.news-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 32px; align-items: start; }
+.sub-h { color: var(--navy); font-size: 1.15rem; margin-bottom: 14px; }
+.news-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.news-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.news-card img { width: 100%; height: 160px; object-fit: cover; }
+.news-body { padding: 16px; }
+.news-date { font-size: 0.74rem; font-weight: 800; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.05em; }
+.news-body h4 { color: var(--navy); margin: 4px 0; }
+.news-body p { font-size: 0.88rem; color: var(--text-muted); }
+.events-list { display: flex; flex-direction: column; gap: 12px; }
+.event-item { display: flex; gap: 14px; background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow); }
+.event-date { width: 56px; min-width: 56px; height: 62px; border-radius: 12px; background: var(--navy); color: var(--white); text-align: center; display: flex; flex-direction: column; justify-content: center; }
+.event-date strong { font-size: 1.35rem; color: var(--gold); line-height: 1.1; }
+.event-date span { font-size: 0.72rem; text-transform: uppercase; font-weight: 700; }
+.event-item h4 { color: var(--navy); font-size: 0.98rem; }
+.event-time { display: block; font-size: 0.78rem; font-weight: 700; color: var(--cyan); }
+.event-item p { font-size: 0.84rem; color: var(--text-muted); }
+
+/* ---------- Success stories ---------- */
+.story-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.story-card { background: var(--white); border: 1px solid var(--border); border-top: 4px solid var(--gold); border-radius: 16px; padding: 22px; box-shadow: var(--shadow); }
+.story-card h4 { color: var(--navy); }
+.story-batch { display: inline-block; font-size: 0.74rem; font-weight: 800; color: var(--cyan); margin-bottom: 6px; }
+.story-card strong { display: block; color: var(--text-main); font-size: 0.92rem; margin-bottom: 6px; }
+.story-card p { font-size: 0.88rem; color: var(--text-muted); }
+
+/* ---------- Video ---------- */
+.video-center { text-align: center; }
+.video-frame { position: relative; padding-top: 56.25%; max-width: 860px; margin: 0 auto; border-radius: 18px; overflow: hidden; background: #000; box-shadow: var(--shadow); }
+.video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* ---------- Fees table ---------- */
+.table-scroll { overflow-x: auto; border-radius: 16px; border: 1px solid var(--border); background: var(--white); box-shadow: var(--shadow); }
+.data-table { width: 100%; border-collapse: collapse; min-width: 560px; }
+.data-table th { background: var(--navy); color: var(--white); text-align: left; padding: 14px 16px; font-size: 0.86rem; }
+.data-table td { padding: 13px 16px; border-bottom: 1px solid var(--border); font-size: 0.92rem; color: var(--text-main); }
+.data-table tbody tr:nth-child(even) { background: var(--bg-soft); }
+.fee-note { margin-top: 14px; font-size: 0.84rem; color: var(--text-muted); text-align: center; }
+.center-note { text-align: center; }
+
+/* ---------- Downloads ---------- */
+.download-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.download-card { display: flex; align-items: center; gap: 14px; background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); transition: transform 0.2s, border-color 0.2s; }
+.download-card:hover { transform: translateY(-3px); border-color: var(--cyan); }
+.dl-icon { font-size: 1.7rem; }
+.download-card strong { display: block; color: var(--navy); font-size: 0.94rem; }
+.dl-cat { display: block; font-size: 0.72rem; font-weight: 800; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.05em; }
+.dl-go { margin-left: auto; font-size: 0.8rem; font-weight: 800; color: var(--navy); white-space: nowrap; }
+
+/* ---------- Form cards (careers, contact) ---------- */
+.form-card { max-width: 760px; margin: 0 auto; background: var(--white); border: 1px solid var(--border); border-radius: 18px; padding: 30px; box-shadow: var(--shadow); }
+.form-card h3 { color: var(--navy); margin-bottom: 8px; }
+.form-group textarea { min-height: 90px; resize: vertical; }
+.contact-form-wrap { margin-top: 40px; }
+.careers-closed { text-align: center; padding: 10px 0; }
+.careers-closed p { color: var(--text-muted); }
+
+/* ---------- Admission documents box ---------- */
+.docs-box { margin-top: 26px; padding: 18px 20px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; }
+.docs-box h4 { color: var(--gold); margin-bottom: 8px; }
+.docs-box ul { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; color: #dbe6ff; }
+
+/* ---------- Social links ---------- */
+.social-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.social-links a { padding: 7px 14px; border-radius: 99px; border: 1.5px solid var(--navy); color: var(--navy); font-weight: 700; font-size: 0.84rem; transition: 0.2s; }
+.social-links a:hover { background: var(--navy); color: var(--white); }
+.footer-social a { border-color: rgba(255, 255, 255, 0.35); color: #dbe6ff; }
+.footer-social a:hover { background: var(--gold); border-color: var(--gold); color: var(--navy-dark); }
+.social-links:empty { display: none; }
+.top-social:empty { display: none; }
+
+/* ---------- Footer legal links ---------- */
+.footer-bottom-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.legal-links { display: inline-flex; gap: 16px; }
+.legal-links button { background: none; border: none; font-family: inherit; font-size: 0.82rem; color: #aec2eb; cursor: pointer; text-decoration: underline; }
+.legal-links button:hover { color: var(--gold); }
+.legal p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px; }
+.legal h4 { color: var(--navy); margin: 16px 0 4px; }
+
+/* ---------- Dashboard extras ---------- */
+.dash-help { font-size: 0.8rem; color: var(--text-muted); margin: 6px 0 0; }
+.dash-pane form + .dash-list, .dash-pane .dash-list + form { margin-top: 12px; }
+
+@media (max-width: 960px) {
+  .vm-grid, .news-layout { grid-template-columns: 1fr; }
+  .feature-grid, .feature-grid.four, .story-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 720px) {
+  .feature-grid, .feature-grid.four, .story-grid, .news-grid { grid-template-columns: 1fr; }
+  .form-card { padding: 22px 18px; }
+  .footer-bottom-inner { justify-content: center; text-align: center; }
 }
 
 /* ---------- Print (result card only) ---------- */
