@@ -56,7 +56,18 @@ const DEFAULT_SETTINGS = {
   whatsapp: "923XXXXXXXXX",
   shortAddress: "GT Rd, Near Galaxy Wedding Hall, Hakimabad, Nowshera",
   address: "2345+W6W Galaxy Wedding Hall, New Era Education System, GT Rd, Hakimabad, Nowshera, Khyber Pakhtunkhwa, Pakistan",
-  principalQuote: "Every child enters our gates with unique potential. Our mission is to provide the mentorship, discipline, and academic environment that turns their dreams into reality."
+  principalQuote: "Every child enters our gates with unique potential. Our mission is to provide the mentorship, discipline, and academic environment that turns their dreams into reality.",
+  principalName: "Principal",
+  vision: "To be a leading school in Nowshera where every child grows into a confident, disciplined and skilled citizen.",
+  mission: "To provide concept-based education, strong moral values and a safe, caring environment that prepares students for board exams and for life.",
+  email: "",
+  facebook: "",
+  youtube: "",
+  instagram: "",
+  videoUrl: "",
+  careersStatus: "open",
+  careersMessage: "We are not hiring right now. Please check again later.",
+  c1v: "", c1l: "", c2v: "", c2l: "", c3v: "", c3l: "", c4v: "", c4l: ""
 };
 
 const DEFAULT_NOTICES = [
@@ -75,13 +86,62 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const openModal = (id) => $(id)?.classList.remove("hidden");
 const closeModal = (id) => $(id)?.classList.add("hidden");
 
+/* ---- extra helpers ---- */
+const waDigits = () => String(CONTENT.settings.whatsapp || "").replace(/\D/g, "");
+const validWa = (n) => /^\d{11,15}$/.test(n);
+const isHttp = (u) => /^https?:\/\/\S+$/i.test(String(u || "").trim());
+
+// A link or file name typed by staff -> a safe href ("" when not allowed)
+function fileHref(u) {
+  u = String(u || "").trim();
+  if (!u) return "";
+  if (isHttp(u)) return u;
+  if (/^[\w\-. ()\/]+$/.test(u) && !u.startsWith("/") && !u.includes("..")) return encodeURI(u);
+  return "";
+}
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function fmtDate(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s || "")) return esc(s || "");
+  return new Date(s + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function ytId(u) {
+  const m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/.exec(u || "");
+  return m ? m[1] : "";
+}
+
+// Opens WhatsApp with a ready message (used by admission, contact and careers forms)
+function sendViaWhatsApp(msg, alertId, form) {
+  const box = $(alertId);
+  const num = waDigits();
+  if (!validWa(num)) {
+    box.textContent = `WhatsApp is not set up yet. Please call the school office on ${CONTENT.settings.phone}.`;
+    box.className = "form-alert error";
+    return;
+  }
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank");
+  box.textContent = "Thank you! Your message is ready in WhatsApp. Please press Send to complete it.";
+  box.className = "form-alert";
+  form.reset();
+}
+
 function normalize(c) {
   c = c || {};
   return {
     settings: { ...DEFAULT_SETTINGS, ...(c.settings || {}) },
     notices: Array.isArray(c.notices) ? c.notices : clone(DEFAULT_NOTICES),
     toppers: Array.isArray(c.toppers) ? c.toppers : [],
-    results: Array.isArray(c.results) ? c.results : []
+    results: Array.isArray(c.results) ? c.results : [],
+    fees: Array.isArray(c.fees) ? c.fees : [],
+    downloads: Array.isArray(c.downloads) ? c.downloads : [],
+    events: Array.isArray(c.events) ? c.events : [],
+    news: Array.isArray(c.news) ? c.news : [],
+    stories: Array.isArray(c.stories) ? c.stories : []
   };
 }
 
@@ -441,17 +501,184 @@ function applyContent() {
 }
 
 function setupWhatsAppLinks() {
-  const num = String(CONTENT.settings.whatsapp).replace(/\D/g, "");
+  const num = waDigits();
+  const ok = validWa(num);
+  const tel = "tel:" + String(CONTENT.settings.phone).replace(/[^\d+]/g, "");
   document.querySelectorAll(".wa-link").forEach((a) => {
     const msg = a.dataset.msg || "Assalam-o-Alaikum!";
-    a.href = `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+    if (ok) { a.href = `https://wa.me/${num}?text=${encodeURIComponent(msg)}`; a.target = "_blank"; }
+    else { a.href = tel; a.removeAttribute("target"); }   // WhatsApp number not set yet -> call instead
   });
+}
+
+/* ---- Extra public sections ---- */
+function socialHtml() {
+  const s = CONTENT.settings;
+  return [["Facebook", s.facebook], ["YouTube", s.youtube], ["Instagram", s.instagram]]
+    .filter((x) => isHttp(x[1]))
+    .map(([n, u]) => `<a href="${esc(String(u).trim())}" target="_blank" rel="noopener">${n}</a>`).join("");
+}
+
+function applyExtras() {
+  const s = CONTENT.settings;
+
+  // Social links (top bar, contact, footer)
+  const soc = socialHtml();
+  if ($("topSocial")) $("topSocial").innerHTML = soc;
+  if ($("socialLinks")) $("socialLinks").innerHTML = soc;
+  if ($("footerSocial")) $("footerSocial").innerHTML = soc;
+
+  // Email
+  const em = String(s.email || "").trim();
+  $("emailItem")?.classList.toggle("hidden", !em);
+  $("contactEmailBtn")?.classList.toggle("hidden", !em);
+  if (em && $("emailLink")) { $("emailLink").textContent = em; $("emailLink").href = "mailto:" + em; }
+
+  // Careers open/closed
+  const hiring = s.careersStatus !== "closed";
+  $("careerForm")?.classList.toggle("hidden", !hiring);
+  $("careersClosed")?.classList.toggle("hidden", hiring);
+  if ($("careersClosedMsg")) $("careersClosedMsg").textContent = s.careersMessage;
+}
+
+function renderEvents() {
+  const box = $("eventList");
+  if (!box) return;
+  const t = todayStr();
+  const up = CONTENT.events
+    .filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.date || "") && e.date >= t)
+    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
+  if (!up.length) { box.innerHTML = `<p class="empty-note">No upcoming events right now.</p>`; return; }
+  box.innerHTML = up.map((e) => {
+    const d = new Date(e.date + "T00:00:00");
+    return `
+    <div class="event-item">
+      <div class="event-date"><strong>${d.getDate()}</strong><span>${esc(d.toLocaleString("en-GB", { month: "short" }))}</span></div>
+      <div><h4>${esc(e.title)}</h4>${e.time ? `<span class="event-time">${esc(e.time)}</span>` : ""}${e.text ? `<p>${esc(e.text)}</p>` : ""}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderNews() {
+  const box = $("newsGrid");
+  if (!box) return;
+  const list = [...CONTENT.news].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 6);
+  if (!list.length) { box.innerHTML = `<p class="empty-note">News and activity updates will appear here.</p>`; return; }
+  box.innerHTML = list.map((n) => {
+    const img = fileHref(n.image);
+    return `
+    <article class="news-card">
+      ${img ? `<img src="${esc(img)}" alt="${esc(n.title)}" loading="lazy" onerror="this.remove()" />` : ""}
+      <div class="news-body">
+        <span class="news-date">${fmtDate(n.date)}</span>
+        <h4>${esc(n.title)}</h4>
+        <p>${esc(n.text)}</p>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function renderStories() {
+  const sec = $("stories");
+  if (!sec) return;
+  sec.classList.toggle("hidden", !CONTENT.stories.length);
+  $("storyGrid").innerHTML = CONTENT.stories.map((s) => `
+    <div class="story-card">
+      <h4>${esc(s.name)}</h4>
+      ${s.batch ? `<span class="story-batch">${esc(s.batch)}</span>` : ""}
+      <strong>${esc(s.now)}</strong>
+      ${s.text ? `<p>${esc(s.text)}</p>` : ""}
+    </div>`).join("");
+}
+
+function renderFees() {
+  const w = $("feeWrap");
+  if (!w) return;
+  if (!CONTENT.fees.length) {
+    w.innerHTML = `<p class="empty-note center-note">Fee details are available at the school office. Please call ${esc(CONTENT.settings.phone)} or message us on WhatsApp.</p>`;
+    return;
+  }
+  w.innerHTML = `
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>Class / Level</th><th>Admission Fee</th><th>Monthly Fee</th><th>Notes</th></tr></thead>
+        <tbody>${CONTENT.fees.map((f) => `<tr><td><strong>${esc(f.level)}</strong></td><td>${esc(f.admission || "—")}</td><td>${esc(f.monthly)}</td><td>${esc(f.note || "")}</td></tr>`).join("")}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderDownloads() {
+  const box = $("downloadList");
+  if (!box) return;
+  const list = CONTENT.downloads.filter((d) => fileHref(d.link));
+  if (!list.length) { box.innerHTML = `<p class="empty-note center-note">No downloads yet. Please check again soon.</p>`; return; }
+  box.innerHTML = list.map((d) => `
+    <a class="download-card" href="${esc(fileHref(d.link))}" target="_blank" rel="noopener">
+      <span class="dl-icon">📄</span>
+      <span><span class="dl-cat">${esc(d.category)}</span><strong>${esc(d.title)}</strong></span>
+      <span class="dl-go">Download ↓</span>
+    </a>`).join("");
+}
+
+function renderCounters() {
+  const sec = $("counters");
+  if (!sec) return;
+  const s = CONTENT.settings, items = [];
+  for (let i = 1; i <= 4; i++) {
+    const v = String(s["c" + i + "v"] || "").trim(), l = String(s["c" + i + "l"] || "").trim();
+    if (v) items.push({ v, l });
+  }
+  sec.classList.toggle("hidden", !items.length);
+  $("countersGrid").innerHTML = items.map((it) =>
+    `<div class="counter"><span class="counter-num" data-val="${esc(it.v)}">${esc(it.v)}</span><span class="counter-label">${esc(it.l)}</span></div>`).join("");
+  animateCounters();
+}
+
+function animateCounters() {
+  if (!("IntersectionObserver" in window)) return;
+  const run = (el) => {
+    const m = /^(\d[\d,]*)(.*)$/.exec(el.dataset.val || "");
+    if (!m) return;
+    const target = parseInt(m[1].replace(/,/g, ""), 10), suffix = m[2];
+    if (!isFinite(target) || target > 1e7 || (/^(19|20)\d{2}$/.test(m[1]) && !suffix)) return;  // years stay as they are
+    const t0 = performance.now(), dur = 1200;
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur);
+      el.textContent = Math.round(target * p).toLocaleString("en-US") + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => { if (en.isIntersecting) { run(en.target); io.unobserve(en.target); } });
+  }, { threshold: 0.4 });
+  document.querySelectorAll(".counter-num").forEach((el) => io.observe(el));
+}
+
+function renderVideo() {
+  const sec = $("video"), box = $("videoBox");
+  if (!sec || !box) return;
+  const url = String(CONTENT.settings.videoUrl || "").trim();
+  if (!isHttp(url)) { sec.classList.add("hidden"); box.innerHTML = ""; return; }
+  sec.classList.remove("hidden");
+  const id = ytId(url);
+  box.innerHTML = id
+    ? `<div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="New Era Education System video" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
+    : `<a class="btn btn-gold btn-lg" href="${esc(url)}" target="_blank" rel="noopener">▶ Watch our video</a>`;
 }
 
 function renderAll() {
   applyContent();
+  applyExtras();
   renderNotices();
   renderToppers();
+  renderEvents();
+  renderNews();
+  renderStories();
+  renderFees();
+  renderDownloads();
+  renderCounters();
+  renderVideo();
   setupWhatsAppLinks();
 }
 
@@ -623,6 +850,38 @@ function renderDash() {
     </div>`).join("") : `<p class="empty-note">Nobody listed yet.</p>`;
 
   renderDashResults();
+  renderDashExtras();
+}
+
+function renderDashExtras() {
+  const t = todayStr();
+  const none = (m) => `<p class="empty-note">${m}</p>`;
+  const del = (kind, id) => `<button type="button" class="btn btn-danger btn-sm" data-del="${kind}" data-id="${esc(id)}">Delete</button>`;
+
+  $("dashEventList").innerHTML = CONTENT.events.length
+    ? [...CONTENT.events].sort((a, b) => String(b.date).localeCompare(String(a.date))).map((e) => `
+      <div class="dash-item"><div><strong>${esc(e.title)}</strong><span>${fmtDate(e.date)}${e.time ? " • " + esc(e.time) : ""}${e.date < t ? " • past (hidden from visitors)" : ""}</span></div>${del("events", e.id)}</div>`).join("")
+    : none("No events added.");
+
+  $("dashNewsList").innerHTML = CONTENT.news.length
+    ? [...CONTENT.news].sort((a, b) => String(b.date).localeCompare(String(a.date))).map((n) => `
+      <div class="dash-item"><div><strong>${esc(n.title)}</strong><span>${fmtDate(n.date)}${n.image ? " • photo: " + esc(n.image) : ""}</span></div>${del("news", n.id)}</div>`).join("")
+    : none("No news posted.");
+
+  $("dashFeeList").innerHTML = CONTENT.fees.length
+    ? CONTENT.fees.map((f) => `
+      <div class="dash-item"><div><strong>${esc(f.level)}</strong><span>Admission: ${esc(f.admission || "—")} • Monthly: ${esc(f.monthly)}${f.note ? " • " + esc(f.note) : ""}</span></div>${del("fees", f.id)}</div>`).join("")
+    : none("No fee rows yet.");
+
+  $("dashDownloadList").innerHTML = CONTENT.downloads.length
+    ? CONTENT.downloads.map((d) => `
+      <div class="dash-item"><div><strong>${esc(d.title)}</strong><span>${esc(d.category)} • ${esc(d.link)}</span></div>${del("downloads", d.id)}</div>`).join("")
+    : none("No downloads yet.");
+
+  $("dashStoryList").innerHTML = CONTENT.stories.length
+    ? CONTENT.stories.map((s) => `
+      <div class="dash-item"><div><strong>${esc(s.name)}${s.batch ? " — " + esc(s.batch) : ""}</strong><span>${esc(s.now)}</span></div>${del("stories", s.id)}</div>`).join("")
+    : none("No stories yet.");
 }
 
 function renderDashResults() {
@@ -679,14 +938,20 @@ function bindDashboard() {
     if (b) showTab(b.dataset.tab);
   });
 
-  // School info
-  $("infoForm").addEventListener("submit", async (e) => {
+  // School info + Website extras (both save the same settings)
+  const saveSettings = async (e) => {
     e.preventDefault();
     const vals = {};
     document.querySelectorAll("[data-skey]").forEach((el) => { vals[el.dataset.skey] = el.value.trim(); });
     vals.whatsapp = (vals.whatsapp || "").replace(/\D/g, "");
-    await mutate((c) => { Object.assign(c.settings, vals); }, "School info saved. The website is updated.");
-  });
+    for (const k of ["facebook", "youtube", "instagram", "videoUrl"]) {
+      if (vals[k] && !isHttp(vals[k])) { flash("dashMsg", "Links must start with https:// (check the " + k + " box).", true); return; }
+    }
+    if (vals.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(vals.email)) { flash("dashMsg", "The school email address is not valid.", true); return; }
+    await mutate((c) => { Object.assign(c.settings, vals); }, "Saved. The website is updated.");
+  };
+  $("infoForm").addEventListener("submit", saveSettings);
+  $("extraForm").addEventListener("submit", saveSettings);
 
   // Notices
   $("noticeForm").addEventListener("submit", async (e) => {
@@ -755,7 +1020,51 @@ function bindDashboard() {
     if (await mutate((c) => { c.toppers.push(t); }, "Added to Hall of Fame.")) form.reset();
   });
 
-  // Delete buttons + reset email (event delegation)
+  // Events
+  $("eventForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const ev = { id: uid(), title: $("evTitle").value.trim(), date: $("evDate").value, time: $("evTime").value.trim(), text: $("evText").value.trim() };
+    const form = e.target;
+    if (await mutate((c) => { c.events.push(ev); }, "Event added.")) form.reset();
+  });
+
+  // News
+  $("newsForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const image = $("nwImage").value.trim();
+    if (image && !fileHref(image)) { flash("dashMsg", "Photo must be a file name like science-fair.jpg or a full https:// link.", true); return; }
+    const n = { id: uid(), title: $("nwTitle").value.trim(), date: $("nwDate").value, text: $("nwText").value.trim(), image };
+    const form = e.target;
+    if (await mutate((c) => { c.news.push(n); }, "News posted.")) form.reset();
+  });
+
+  // Fees
+  $("feeForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = { id: uid(), level: $("feLevel").value.trim(), admission: $("feAdm").value.trim(), monthly: $("feMonthly").value.trim(), note: $("feNote").value.trim() };
+    const form = e.target;
+    if (await mutate((c) => { c.fees.push(f); }, "Fee row added.")) form.reset();
+  });
+
+  // Downloads
+  $("dlForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const link = $("dlLink").value.trim();
+    if (!fileHref(link)) { flash("dashMsg", "Enter a file name such as admission-form.pdf (no special characters) or a full link starting with https://", true); return; }
+    const d = { id: uid(), title: $("dlTitle").value.trim(), category: $("dlCat").value, link };
+    const form = e.target;
+    if (await mutate((c) => { c.downloads.push(d); }, "Download added.")) form.reset();
+  });
+
+  // Success stories
+  $("storyForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const s = { id: uid(), name: $("stName").value.trim(), batch: $("stBatch").value.trim(), now: $("stNow").value.trim(), text: $("stText").value.trim() };
+    const form = e.target;
+    if (await mutate((c) => { c.stories.push(s); }, "Story added.")) form.reset();
+  });
+
+  // Delete buttons (event delegation)
   $("dashModal").addEventListener("click", async (e) => {
     const del = e.target.closest("[data-del]");
 
@@ -772,6 +1081,11 @@ function bindDashboard() {
     if (kind === "notices") await mutate((c) => { c.notices = c.notices.filter((x) => x.id !== id); }, "Notice deleted.");
     if (kind === "toppers") await mutate((c) => { c.toppers = c.toppers.filter((x) => x.id !== id); }, "Removed from Hall of Fame.");
     if (kind === "results") await mutate((c) => { c.results = c.results.filter((x) => String(x.roll) !== id); }, "Result deleted.");
+    if (kind === "events") await mutate((c) => { c.events = c.events.filter((x) => x.id !== id); }, "Event deleted.");
+    if (kind === "news") await mutate((c) => { c.news = c.news.filter((x) => x.id !== id); }, "News deleted.");
+    if (kind === "fees") await mutate((c) => { c.fees = c.fees.filter((x) => x.id !== id); }, "Fee row deleted.");
+    if (kind === "downloads") await mutate((c) => { c.downloads = c.downloads.filter((x) => x.id !== id); }, "Download deleted.");
+    if (kind === "stories") await mutate((c) => { c.stories = c.stories.filter((x) => x.id !== id); }, "Story deleted.");
   });
 
   // Teachers (admin only): added by Gmail address, they sign in with Google
@@ -873,13 +1187,55 @@ document.addEventListener("DOMContentLoaded", async () => {
       `Class: ${v("classApplying")}\n` +
       `Phone: ${v("parentPhone")}\n` +
       `Previous School: ${v("prevSchool") || "-"}`;
-    const num = String(CONTENT.settings.whatsapp).replace(/\D/g, "");
-    window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank");
+    sendViaWhatsApp(msg, "admissionSuccess", e.target);
+  });
 
-    const alertBox = $("admissionSuccess");
-    alertBox.textContent = "Thank you! Your inquiry is ready in WhatsApp. Please press Send to complete it.";
-    alertBox.classList.remove("hidden");
-    e.target.reset();
+  // "More" dropdown in the menu
+  const moreWrap = $("navMore"), moreBtn = $("moreBtn");
+  moreBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = moreWrap.classList.toggle("open");
+    moreBtn.setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("click", (e) => {
+    if (moreWrap && !moreWrap.contains(e.target)) { moreWrap.classList.remove("open"); moreBtn?.setAttribute("aria-expanded", "false"); }
+  });
+  moreWrap?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => moreWrap.classList.remove("open")));
+
+  // Privacy / Terms links
+  document.querySelectorAll("[data-open]").forEach((b) =>
+    b.addEventListener("click", (e) => { e.preventDefault(); openModal(b.dataset.open); }));
+
+  // Contact form -> WhatsApp (or email)
+  const contactText = () => {
+    const v = (id) => $(id).value.trim();
+    return { subject: `${v("ctType")} - New Era Education System`, body: `Name: ${v("ctName")}\nPhone: ${v("ctPhone")}\nMessage: ${v("ctMsg")}` };
+  };
+  $("contactForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const t = contactText();
+    sendViaWhatsApp(`${t.subject}\n${t.body}`, "contactSuccess", e.target);
+  });
+  $("contactEmailBtn")?.addEventListener("click", () => {
+    const f = $("contactForm");
+    if (!f.reportValidity()) return;
+    const t = contactText();
+    window.location.href = `mailto:${CONTENT.settings.email}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.body)}`;
+  });
+
+  // Careers form -> WhatsApp
+  $("careerForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = (id) => $(id).value.trim();
+    const msg =
+      `Teacher Application - New Era Education System\n` +
+      `Name: ${v("cvName")}\n` +
+      `Phone: ${v("cvPhone")}\n` +
+      `Subject / position: ${v("cvSubject")}\n` +
+      `Qualification: ${v("cvQual")}\n` +
+      `Experience: ${v("cvExp") || "-"}\n` +
+      `Notes: ${v("cvMsg") || "-"}`;
+    sendViaWhatsApp(msg, "careerSuccess", e.target);
   });
 
   // ---- Start the backend, load live content, restore staff session ----
