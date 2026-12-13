@@ -28,6 +28,7 @@
         <span>📞 <a class="phone-link" href="tel:0923635123">(0923) 635123</a></span>
       </div>
       <div class="top-bar-right">
+        <span class="top-social" id="topSocial"></span>
         <span class="badge-live" id="admissionBadge">● Admissions Open 2026–27</span>
       </div>
     </div>
@@ -54,6 +55,17 @@
         <a href="#" id="openResultNav">Results</a>
         <a href="#gallery">Gallery</a>
         <a href="#contact">Contact</a>
+        <div class="nav-more" id="navMore">
+          <button type="button" class="more-btn" id="moreBtn" aria-haspopup="true" aria-expanded="false">More ▾</button>
+          <div class="more-menu" id="moreMenu">
+            <a href="#facilities">Facilities</a>
+            <a href="#news">News &amp; Events</a>
+            <a href="#fees">Fee Structure</a>
+            <a href="#downloads">Downloads</a>
+            <a href="#faq">FAQ</a>
+            <a href="#careers">Careers</a>
+          </div>
+        </div>
         <a href="#" id="staffNavLink" class="staff-link">🔒 Staff Login</a>
         <a href="#admission" id="navApply" class="btn btn-gold nav-cta">Apply Online</a>
       </nav>
@@ -190,7 +202,7 @@
           </p>
           <blockquote class="principal-quote">
             "<span data-bind="principalQuote">Every child enters our gates with unique potential. Our mission is to provide the mentorship, discipline, and academic environment that turns their dreams into reality.</span>"
-            <footer>— Principal, New Era Education System</footer>
+            <footer>— <span data-bind="principalName">Principal</span>, New Era Education System</footer>
           </blockquote>
 
           <div class="facility-pills">
@@ -200,6 +212,16 @@
             <div class="facility-box"><span class="f-icon">🏆</span><div><strong>Weekly Test System</strong><p>Continuous board exam readiness</p></div></div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vision & Mission -->
+  <section id="vision" class="section vm-section">
+    <div class="container">
+      <div class="vm-grid">
+        <div class="vm-card"><span class="vm-icon">🎯</span><h3>Our Vision</h3><p data-bind="vision">To be a leading school in Nowshera where every child grows into a confident, disciplined and skilled citizen.</p></div>
+        <div class="vm-card"><span class="vm-icon">🌟</span><h3>Our Mission</h3><p data-bind="mission">To provide concept-based education, strong moral values and a safe, caring environment that prepares students for board exams and for life.</p></div>
       </div>
     </div>
   </section>
@@ -287,6 +309,47 @@
     </div>
   </section>
 
+  <!-- Facilities -->
+  <section id="facilities" class="section">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-tag">CAMPUS FACILITIES</span>
+        <h2>Everything Your Child Needs to Learn</h2>
+        <p>A safe, well-equipped campus on GT Road built around learning.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card"><span class="feature-icon">🔬</span><h4>Science Laboratories</h4><p>Physics, Chemistry and Biology practicals for Matric students.</p></div>
+        <div class="feature-card"><span class="feature-icon">💻</span><h4>Computer &amp; IT Lab</h4><p>Hands-on digital skills from the middle classes onward.</p></div>
+        <div class="feature-card"><span class="feature-icon">☀️</span><h4>Solar-Powered Campus</h4><p>Lessons continue without interruption during power cuts.</p></div>
+        <div class="feature-card"><span class="feature-icon">🛡️</span><h4>Safe &amp; Supervised</h4><p>A disciplined campus with careful supervision of every student.</p></div>
+        <div class="feature-card"><span class="feature-icon">📝</span><h4>Weekly Tests &amp; Reports</h4><p>Saturday assessments and monthly progress reports for parents.</p></div>
+        <div class="feature-card"><span class="feature-icon">🧭</span><h4>Career Counseling</h4><p>Guidance on F.Sc, ICS and other paths after Matric.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Beyond the classroom -->
+  <section id="activities" class="section bg-soft">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-tag">BEYOND THE CLASSROOM</span>
+        <h2>Activities That Build Confidence</h2>
+        <p>Learning does not stop at the textbook.</p>
+      </div>
+      <div class="feature-grid four">
+        <div class="feature-card"><span class="feature-icon">🎤</span><h4>Speech &amp; Debate</h4><p>English and Urdu public speaking and debate competitions.</p></div>
+        <div class="feature-card"><span class="feature-icon">🔭</span><h4>Science Exhibitions &amp; Quizzes</h4><p>Students present models and compete in subject quizzes.</p></div>
+        <div class="feature-card"><span class="feature-icon">🏃</span><h4>Sports &amp; Games</h4><p>Annual sports activities that teach teamwork and sportsmanship.</p></div>
+        <div class="feature-card"><span class="feature-icon">🕌</span><h4>Morning Assembly</h4><p>Daily Dua, Quranic teachings and character education.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Counters (shown only when the school fills them in the dashboard) -->
+  <section id="counters" class="counters-strip hidden">
+    <div class="container counters-grid" id="countersGrid"></div>
+  </section>
+
   <!-- Notice Board + Hall of Fame -->
   <section id="notices" class="section">
     <div class="container">
@@ -317,8 +380,52 @@
     </div>
   </section>
 
+  <!-- News & Events -->
+  <section id="news" class="section bg-soft">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-tag">NEWS &amp; EVENTS</span>
+        <h2>Latest Activities &amp; Upcoming Events</h2>
+        <p>See what is happening at New Era and what is coming next.</p>
+      </div>
+      <div class="news-layout">
+        <div>
+          <h3 class="sub-h">Latest News &amp; Activities</h3>
+          <div class="news-grid" id="newsGrid"></div>
+        </div>
+        <aside>
+          <h3 class="sub-h">Upcoming Events</h3>
+          <div class="events-list" id="eventList"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Success stories (shown only when stories exist) -->
+  <section id="stories" class="section hidden">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-tag">ALUMNI &amp; SUCCESS STORIES</span>
+        <h2>Where Our Students Go Next</h2>
+        <p>Proud moments from our former students.</p>
+      </div>
+      <div class="story-grid" id="storyGrid"></div>
+    </div>
+  </section>
+
+  <!-- Video (shown only when a video link is set) -->
+  <section id="video" class="section bg-soft hidden">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-tag">WATCH OUR STORY</span>
+        <h2>A Look Inside New Era</h2>
+      </div>
+      <div class="video-center" id="videoBox"></div>
+    </div>
+  </section>
+
   <!-- Gallery -->
-  <section id="gallery" class="section bg-soft">
+  <section id="gallery" class="section">
     <div class="container">
       <div class="section-header center">
         <span class="section-tag">CAMPUS LIFE</span>
@@ -337,6 +444,19 @@
     </div>
   </section>
 
+  <!-- Fee structure -->
+  <section id="fees" class="section bg-soft">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-tag">FEE STRUCTURE</span>
+        <h2>Fees at a Glance</h2>
+        <p>Clear fees for every class. Ask the office about merit scholarships and concessions.</p>
+      </div>
+      <div id="feeWrap"></div>
+      <p class="fee-note">Fees may change. Please confirm the latest amounts with the school office.</p>
+    </div>
+  </section>
+
   <!-- Admission -->
   <section id="admission" class="section">
     <div class="container">
@@ -349,6 +469,15 @@
             <div class="step"><span class="step-num">1</span><div><strong>Submit Online Inquiry</strong><p>Fill out student &amp; parent contact details.</p></div></div>
             <div class="step"><span class="step-num">2</span><div><strong>Campus Visit &amp; Assessment</strong><p>Meet our faculty on GT Road, Hakimabad.</p></div></div>
             <div class="step"><span class="step-num">3</span><div><strong>Document Verification</strong><p>Submit B-Form, previous school SLC &amp; photos.</p></div></div>
+          </div>
+          <div class="docs-box">
+            <h4>Documents required</h4>
+            <ul>
+              <li>✓ Child's B-Form</li>
+              <li>✓ Previous school leaving certificate (SLC), if any</li>
+              <li>✓ Passport-size photographs</li>
+              <li>✓ Parent's CNIC copy</li>
+            </ul>
           </div>
         </div>
 
@@ -400,8 +529,20 @@
     </div>
   </section>
 
+  <!-- Downloads -->
+  <section id="downloads" class="section bg-soft">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-tag">DOWNLOADS</span>
+        <h2>Forms, Date Sheets &amp; Syllabus</h2>
+        <p>Download important school documents.</p>
+      </div>
+      <div class="download-grid" id="downloadList"></div>
+    </div>
+  </section>
+
   <!-- FAQ -->
-  <section id="faq" class="section bg-soft">
+  <section id="faq" class="section">
     <div class="container">
       <div class="section-header center">
         <span class="section-tag">FAQ</span>
@@ -413,6 +554,37 @@
         <div class="faq-item"><button type="button" class="faq-q">How can I check my child's result?</button><div class="faq-a">Click "Search Roll No." in the Notices section or the Results link in the menu and enter the roll number.</div></div>
         <div class="faq-item"><button type="button" class="faq-q">Do you offer scholarships?</button><div class="faq-a">Yes, merit-based fee concessions are available for high-achieving and deserving students.</div></div>
         <div class="faq-item"><button type="button" class="faq-q">Which board does the school follow?</button><div class="faq-a">Matric classes follow the BISE Mardan syllabus.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Careers -->
+  <section id="careers" class="section bg-soft">
+    <div class="container">
+      <div class="section-header center">
+        <span class="section-tag">CAREERS</span>
+        <h2>Teach With Us</h2>
+        <p>Caring, qualified teachers are always welcome. Send your details and the school will contact you.</p>
+      </div>
+      <div class="form-card">
+        <div class="careers-closed hidden" id="careersClosed">
+          <h3>We are not hiring right now</h3>
+          <p id="careersClosedMsg"></p>
+        </div>
+        <form id="careerForm">
+          <div class="form-row">
+            <div class="form-group"><label for="cvName">Full name *</label><input type="text" id="cvName" required /></div>
+            <div class="form-group"><label for="cvPhone">Mobile / WhatsApp *</label><input type="tel" id="cvPhone" required placeholder="03XX-XXXXXXX" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="cvSubject">Subject / position *</label><input type="text" id="cvSubject" required placeholder="e.g. Physics teacher" /></div>
+            <div class="form-group"><label for="cvQual">Qualification *</label><input type="text" id="cvQual" required placeholder="e.g. M.Sc Physics" /></div>
+          </div>
+          <div class="form-group"><label for="cvExp">Teaching experience</label><input type="text" id="cvExp" placeholder="e.g. 3 years" /></div>
+          <div class="form-group"><label for="cvMsg">Anything else (optional)</label><textarea id="cvMsg"></textarea></div>
+          <button type="submit" class="btn btn-navy btn-block">Send application on WhatsApp</button>
+          <div id="careerSuccess" class="form-alert hidden"></div>
+        </form>
       </div>
     </div>
   </section>
@@ -430,13 +602,33 @@
             <div class="c-item"><span class="c-icon">📍</span><div><strong>Campus Address</strong><p data-bind="address">2345+W6W Galaxy Wedding Hall, New Era Education System, GT Rd, Hakimabad, Nowshera, Khyber Pakhtunkhwa, Pakistan</p></div></div>
             <div class="c-item"><span class="c-icon">📞</span><div><strong>Landline &amp; Admission Office</strong><p><a class="phone-link" href="tel:0923635123">(0923) 635123</a></p></div></div>
             <div class="c-item"><span class="c-icon">⏰</span><div><strong>School Timing</strong><p data-bind="schoolTiming">Monday – Saturday: 8:00 AM to 2:00 PM</p></div></div>
+            <div class="c-item hidden" id="emailItem"><span class="c-icon">✉️</span><div><strong>Email</strong><p><a id="emailLink" href="#"></a></p></div></div>
           </div>
           <a class="btn btn-navy directions-btn" href="https://www.google.com/maps/search/?api=1&query=New+Era+Education+System+Hakimabad+Nowshera" target="_blank" rel="noopener">Get Directions →</a>
+          <div class="social-links" id="socialLinks"></div>
         </div>
 
         <div class="map-box">
           <iframe title="New Era Education System Hakimabad Nowshera Map" src="https://maps.google.com/maps?q=New%20Era%20Education%20System%20Hakimabad%20Nowshera&t=&z=16&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
+      </div>
+
+      <div class="form-card contact-form-wrap">
+        <h3>Send us a message</h3>
+        <p class="modal-sub">Questions, suggestions or complaints are all welcome. Your message opens in WhatsApp so the office can reply to you directly.</p>
+        <form id="contactForm">
+          <div class="form-row">
+            <div class="form-group"><label for="ctName">Your name *</label><input type="text" id="ctName" required /></div>
+            <div class="form-group"><label for="ctPhone">Mobile / WhatsApp *</label><input type="tel" id="ctPhone" required placeholder="03XX-XXXXXXX" /></div>
+          </div>
+          <div class="form-group"><label for="ctType">Message type</label><select id="ctType"><option>Inquiry</option><option>Suggestion</option><option>Complaint</option></select></div>
+          <div class="form-group"><label for="ctMsg">Message *</label><textarea id="ctMsg" required></textarea></div>
+          <div class="modal-actions">
+            <button type="submit" class="btn btn-navy">Send on WhatsApp</button>
+            <button type="button" class="btn btn-outline-navy hidden" id="contactEmailBtn">Send by email</button>
+          </div>
+          <div id="contactSuccess" class="form-alert hidden"></div>
+        </form>
       </div>
     </div>
   </section>
@@ -455,6 +647,7 @@
           </div>
         </div>
         <p class="footer-desc">Your Era — Your Dreams. Providing quality primary, middle, and high school education on GT Road, Hakimabad, Nowshera.</p>
+        <div class="social-links footer-social" id="footerSocial"></div>
       </div>
 
       <div>
@@ -466,6 +659,10 @@
           <li><a href="#notices">Notices &amp; Results</a></li>
           <li><a href="#gallery">Campus Gallery</a></li>
           <li><a href="#admission">Online Admission</a></li>
+          <li><a href="#facilities">Facilities</a></li>
+          <li><a href="#fees">Fee Structure</a></li>
+          <li><a href="#downloads">Downloads</a></li>
+          <li><a href="#careers">Careers</a></li>
           <li><a href="#faq">FAQ</a></li>
         </ul>
       </div>
@@ -480,7 +677,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <div class="container"><span>© 2026 New Era Education System Hakimabad, Nowshera. All Rights Reserved.</span></div>
+      <div class="container footer-bottom-inner"><span>© 2026 New Era Education System Hakimabad, Nowshera. All Rights Reserved.</span><span class="legal-links"><button type="button" data-open="privacyModal">Privacy Policy</button><button type="button" data-open="termsModal">Terms of Use</button></span></div>
     </div>
   </footer>
 
@@ -503,6 +700,44 @@
           <button type="button" class="btn btn-navy" id="searchRollBtn">Search</button>
         </div>
         <div id="resultOutput"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Policy -->
+  <div class="modal-backdrop hidden" id="privacyModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Privacy Policy</h3><button type="button" class="modal-close" data-close="privacyModal" aria-label="Close">&times;</button></div>
+      <div class="modal-body legal">
+        <p>Last updated: December 2026</p>
+        <h4>What we collect</h4>
+        <p>This website does not keep personal details of visitors. When you use the admission, contact or careers form, what you type is sent to the school office through your own WhatsApp (or email) app. It is not stored on this website.</p>
+        <h4>Staff accounts</h4>
+        <p>School staff sign in with their Google account. We only check that the Gmail address has been approved by the school admin. We never see Gmail passwords.</p>
+        <h4>Results and notices</h4>
+        <p>Results are shown by roll number and contain only the information the school chooses to publish. To correct or remove any information, please contact the school office.</p>
+        <h4>Third-party services</h4>
+        <p>This site uses Google Fonts, Google Maps and, when set, an embedded YouTube video. These services may use cookies under their own policies.</p>
+        <h4>Contact</h4>
+        <p>Questions about this policy can be sent to the school office using the contact details on this page.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms of Use -->
+  <div class="modal-backdrop hidden" id="termsModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Terms of Use</h3><button type="button" class="modal-close" data-close="termsModal" aria-label="Close">&times;</button></div>
+      <div class="modal-body legal">
+        <p>Last updated: December 2026</p>
+        <h4>Information on this site</h4>
+        <p>Fees, dates, timings, notices and results are provided by New Era Education System and may change. Please confirm important details with the school office. Official board results are issued by the education board.</p>
+        <h4>Forms</h4>
+        <p>Sending an inquiry or application through this site does not guarantee admission or employment. The school will contact you to continue the process.</p>
+        <h4>Content</h4>
+        <p>The name, logo, photographs and text on this site belong to New Era Education System. Please do not copy or reuse them without permission.</p>
+        <h4>Staff portal</h4>
+        <p>The staff portal is for approved school staff only. Misuse, including posting false or harmful information, is not allowed.</p>
       </div>
     </div>
   </div>
@@ -557,9 +792,14 @@
 
       <div class="dash-tabs" id="dashTabs">
         <button type="button" class="active" data-tab="tabInfo">School Info &amp; Status</button>
+        <button type="button" data-tab="tabExtras">Website Extras</button>
         <button type="button" data-tab="tabNotices">Notices</button>
+        <button type="button" data-tab="tabNews">News &amp; Events</button>
         <button type="button" data-tab="tabResults">Results</button>
         <button type="button" data-tab="tabToppers">Hall of Fame</button>
+        <button type="button" data-tab="tabFees">Fees</button>
+        <button type="button" data-tab="tabDownloads">Downloads</button>
+        <button type="button" data-tab="tabStories">Success Stories</button>
         <button type="button" data-tab="tabTeachers" class="admin-only hidden">Teachers</button>
       </div>
 
@@ -614,6 +854,50 @@
           </form>
         </div>
 
+        <!-- Website extras -->
+        <div class="dash-pane" id="tabExtras">
+          <form id="extraForm">
+            <h4 class="dash-h">Principal, vision &amp; mission</h4>
+            <label for="xPrincipal">Principal's name (shown under the principal's message)</label>
+            <input type="text" id="xPrincipal" data-skey="principalName" />
+            <label for="xVision">Vision</label>
+            <textarea id="xVision" data-skey="vision"></textarea>
+            <label for="xMission">Mission</label>
+            <textarea id="xMission" data-skey="mission"></textarea>
+
+            <h4 class="dash-h">Social media, email &amp; video</h4>
+            <p class="dash-help">Links must start with https:// . Leave a box empty to hide it from the website.</p>
+            <div class="dash-grid">
+              <div><label for="xFacebook">Facebook page link</label><input type="text" id="xFacebook" data-skey="facebook" placeholder="https://facebook.com/..." /></div>
+              <div><label for="xYoutube">YouTube channel link</label><input type="text" id="xYoutube" data-skey="youtube" placeholder="https://youtube.com/..." /></div>
+              <div><label for="xInstagram">Instagram link</label><input type="text" id="xInstagram" data-skey="instagram" placeholder="https://instagram.com/..." /></div>
+              <div><label for="xEmail">School email</label><input type="text" id="xEmail" data-skey="email" placeholder="school@gmail.com" /></div>
+            </div>
+            <label for="xVideo">School video link (YouTube)</label>
+            <input type="text" id="xVideo" data-skey="videoUrl" placeholder="https://www.youtube.com/watch?v=..." />
+
+            <h4 class="dash-h">Careers (teacher applications)</h4>
+            <label for="xCareers">Applications are</label>
+            <select id="xCareers" data-skey="careersStatus"><option value="open">Open</option><option value="closed">Closed</option></select>
+            <label for="xCareersMsg">Message shown when closed</label>
+            <textarea id="xCareersMsg" data-skey="careersMessage"></textarea>
+
+            <h4 class="dash-h">Number counters</h4>
+            <p class="dash-help">Use only real numbers, for example 15+ and "Years of experience". Leave the number empty to hide that counter. If all are empty, the whole strip is hidden.</p>
+            <div class="dash-grid">
+              <div><label for="xC1v">Counter 1 number</label><input type="text" id="xC1v" data-skey="c1v" /></div>
+              <div><label for="xC1l">Counter 1 label</label><input type="text" id="xC1l" data-skey="c1l" /></div>
+              <div><label for="xC2v">Counter 2 number</label><input type="text" id="xC2v" data-skey="c2v" /></div>
+              <div><label for="xC2l">Counter 2 label</label><input type="text" id="xC2l" data-skey="c2l" /></div>
+              <div><label for="xC3v">Counter 3 number</label><input type="text" id="xC3v" data-skey="c3v" /></div>
+              <div><label for="xC3l">Counter 3 label</label><input type="text" id="xC3l" data-skey="c3l" /></div>
+              <div><label for="xC4v">Counter 4 number</label><input type="text" id="xC4v" data-skey="c4v" /></div>
+              <div><label for="xC4l">Counter 4 label</label><input type="text" id="xC4l" data-skey="c4l" /></div>
+            </div>
+            <div class="modal-actions"><button type="submit" class="btn btn-navy">Save changes</button></div>
+          </form>
+        </div>
+
         <!-- Notices -->
         <div class="dash-pane" id="tabNotices">
           <form id="noticeForm">
@@ -636,6 +920,39 @@
           </form>
           <h4 class="dash-h">Posted notices</h4>
           <div id="dashNoticeList" class="dash-list"></div>
+        </div>
+
+        <!-- News & Events -->
+        <div class="dash-pane" id="tabNews">
+          <form id="eventForm">
+            <h4 class="dash-h">Add an upcoming event</h4>
+            <div class="dash-grid">
+              <div><label for="evTitle">Event title *</label><input type="text" id="evTitle" required /></div>
+              <div><label for="evDate">Date *</label><input type="date" id="evDate" required /></div>
+            </div>
+            <label for="evTime">Time / place (optional)</label>
+            <input type="text" id="evTime" placeholder="e.g. 9:00 AM, school ground" />
+            <label for="evText">Details (optional)</label>
+            <textarea id="evText"></textarea>
+            <p class="dash-help">Events disappear from the website automatically after their date.</p>
+            <div class="modal-actions"><button type="submit" class="btn btn-navy">Add event</button></div>
+          </form>
+          <div id="dashEventList" class="dash-list"></div>
+
+          <form id="newsForm">
+            <h4 class="dash-h">Post news or an activity</h4>
+            <div class="dash-grid">
+              <div><label for="nwTitle">Title *</label><input type="text" id="nwTitle" required /></div>
+              <div><label for="nwDate">Date *</label><input type="date" id="nwDate" required /></div>
+            </div>
+            <label for="nwText">Details *</label>
+            <textarea id="nwText" required></textarea>
+            <label for="nwImage">Photo (optional)</label>
+            <input type="text" id="nwImage" placeholder="e.g. science-fair.jpg" />
+            <p class="dash-help">Upload the photo to your GitHub repository (next to index.html) and type its exact file name here, or paste a full https:// image link.</p>
+            <div class="modal-actions"><button type="submit" class="btn btn-navy">Post news</button></div>
+          </form>
+          <div id="dashNewsList" class="dash-list"></div>
         </div>
 
         <!-- Results -->
@@ -683,6 +1000,60 @@
           </form>
           <h4 class="dash-h">Current list</h4>
           <div id="dashTopperList" class="dash-list"></div>
+        </div>
+
+        <!-- Fees -->
+        <div class="dash-pane" id="tabFees">
+          <form id="feeForm">
+            <h4 class="dash-h">Add a fee row</h4>
+            <div class="dash-grid">
+              <div><label for="feLevel">Class / level *</label><input type="text" id="feLevel" required placeholder="e.g. Playgroup – Prep" /></div>
+              <div><label for="feAdm">Admission fee</label><input type="text" id="feAdm" placeholder="e.g. Rs. 3,000" /></div>
+              <div><label for="feMonthly">Monthly fee *</label><input type="text" id="feMonthly" required placeholder="e.g. Rs. 1,500" /></div>
+              <div><label for="feNote">Note (optional)</label><input type="text" id="feNote" placeholder="e.g. Sibling discount available" /></div>
+            </div>
+            <div class="modal-actions"><button type="submit" class="btn btn-navy">Add fee row</button></div>
+          </form>
+          <h4 class="dash-h">Fee rows</h4>
+          <div id="dashFeeList" class="dash-list"></div>
+        </div>
+
+        <!-- Downloads -->
+        <div class="dash-pane" id="tabDownloads">
+          <form id="dlForm">
+            <h4 class="dash-h">Add a download</h4>
+            <div class="dash-grid">
+              <div><label for="dlTitle">Title *</label><input type="text" id="dlTitle" required placeholder="e.g. Admission Form 2026-27" /></div>
+              <div>
+                <label for="dlCat">Category</label>
+                <select id="dlCat"><option>Admission Form</option><option>Date Sheet</option><option>Syllabus</option><option>Academic Calendar</option><option>Other</option></select>
+              </div>
+            </div>
+            <label for="dlLink">File name or link *</label>
+            <input type="text" id="dlLink" required placeholder="e.g. admission-form.pdf" />
+            <p class="dash-help">Upload the PDF to your GitHub repository (next to index.html) and type its exact file name, without spaces. Or paste a full https:// link, such as a Google Drive share link.</p>
+            <div class="modal-actions"><button type="submit" class="btn btn-navy">Add download</button></div>
+          </form>
+          <h4 class="dash-h">Current downloads</h4>
+          <div id="dashDownloadList" class="dash-list"></div>
+        </div>
+
+        <!-- Success stories -->
+        <div class="dash-pane" id="tabStories">
+          <form id="storyForm">
+            <h4 class="dash-h">Add a success story</h4>
+            <div class="dash-grid">
+              <div><label for="stName">Student name *</label><input type="text" id="stName" required /></div>
+              <div><label for="stBatch">Batch / year</label><input type="text" id="stBatch" placeholder="e.g. Matric 2024" /></div>
+            </div>
+            <label for="stNow">Achievement / now studying at *</label>
+            <input type="text" id="stNow" required placeholder="e.g. Studying F.Sc Pre-Medical" />
+            <label for="stText">Short story (optional)</label>
+            <textarea id="stText"></textarea>
+            <div class="modal-actions"><button type="submit" class="btn btn-navy">Add story</button></div>
+          </form>
+          <h4 class="dash-h">Stories on the website</h4>
+          <div id="dashStoryList" class="dash-list"></div>
         </div>
 
         <!-- Teachers (admin only) -->
