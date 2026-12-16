@@ -17,6 +17,9 @@ const FIREBASE_CONFIG = {
 };
 const USE_FIREBASE = !!FIREBASE_CONFIG.apiKey;
 
+const SITE_VERSION = 4;          // index.html and javascript.js must have the same version
+window.NE_SITE_VERSION = SITE_VERSION;
+
 const CODE_SECONDS = 60;     // the staff access code changes every 60 seconds
 const SESSION_HOURS = 12;    // after a correct code, a teacher stays logged in this long
 const PASS_PERCENT = 33;     // a subject below this percentage means FAIL
@@ -86,6 +89,9 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const openModal = (id) => $(id)?.classList.remove("hidden");
 const closeModal = (id) => $(id)?.classList.add("hidden");
 const hideEl = (id) => $(id)?.classList.add("hidden");
+// A missing element must never stop the rest of the page from working
+const on = (id, evt, fn) => { const el = $(id); if (el) el.addEventListener(evt, fn); else console.warn("Page element #" + id + " is missing. Is index.html up to date?"); };
+const safe = (fn) => { try { fn(); } catch (e) { console.error(e); } };
 
 const waDigits = () => String(CONTENT.settings.whatsapp || "").replace(/\D/g, "");
 const validWa = (n) => /^\d{11,15}$/.test(n);
@@ -151,6 +157,13 @@ let CONTENT = normalize(null);        // notices, fees, settings ... (public)
 let SETUP = normalizeSetup(null);     // exams + vacancies (public read, admin write)
 let SESSION = null;                   // { role, id, name, email, subject, needsCode }
 let Backend = null;
+let READY = Promise.resolve();        // resolves when the staff backend has started
+let INIT_ERROR = "";
+
+// Used when the staff system cannot start (e.g. Firebase scripts blocked): every call explains why
+function brokenBackend(msg) {
+  return new Proxy({}, { get: (t, p) => (p === "mode" ? "broken" : async () => { throw new Error("The staff system could not start: " + msg); }) });
+}
 
 /* ---- one student's marks for one exam live in one document ---- */
 function mergeResult(existing, examId, roll, info, subjKey, entry) {
@@ -963,6 +976,7 @@ function flash(id, text, isError = false) {
 }
 
 function modeBannerText() {
+  if (Backend && Backend.mode === "broken") return "The staff system could not start: " + INIT_ERROR;
   return Backend && Backend.mode === "local"
     ? "Demo mode: data is saved only in this browser, so other visitors will NOT see it. Add your Firebase details in javascript.js to go live."
     : "";
@@ -987,15 +1001,35 @@ function showAuthStep(step) {
 
 async function openAuth() {
   hideEl("authMsg");
+  await READY;
   const banner = $("authBanner");
-  const txt = modeBannerText();
-  banner.textContent = txt;
-  banner.classList.toggle("hidden", !txt);
+
+  let exists = true, problem = "";
+  if (Backend.mode !== "broken") {
+    try { exists = await Backend.adminExists(); }
+    catch (e) { problem = `Could not reach the school database (${e.code || e.message}). In Firebase, make sure Firestore is created and the security rules are published.`; }
+  }
+
+  const host = location.hostname;
+  const publicHost = !!host && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(host);
+  let text = "", level = "warn";
+  if (Backend.mode === "broken") { text = "The staff system could not start: " + INIT_ERROR; level = "error"; }
+  else if (problem) { text = problem; level = "error"; }
+  else if (Backend.mode === "local") {
+    if (publicHost) {
+      text = "⚠ Firebase is not set up on this website yet. Accounts created now exist ONLY in this browser, so other phones and computers cannot log in, and every device can create its own admin. Finish the Firebase setup first, then log in again.";
+      level = "error";
+    } else text = "Demo mode: data is saved only in this browser. Add your Firebase details in javascript.js to go live.";
+  }
+  banner.className = "form-alert " + level + (text ? "" : " hidden");
+  banner.textContent = text;
+
+  if ($("sysStatus")) {
+    const modeLabel = Backend.mode === "firebase" ? "Live (Firebase)" : Backend.mode === "local" ? "Demo (this browser only)" : "Not started";
+    $("sysStatus").textContent = `Mode: ${modeLabel} • Admin account: ${problem || Backend.mode === "broken" ? "unknown" : exists ? "exists" : "not created yet"} • Version ${SITE_VERSION}`;
+  }
 
   if (SESSION && SESSION.needsCode) { showAuthStep("code"); openModal("authModal"); $("loginCodeInput").focus(); return; }
-
-  let exists = true;
-  try { exists = await Backend.adminExists(); } catch (e) { console.error(e); }
   showAuthStep(exists ? "login" : "signup");   // sign-up exists ONLY until the first admin is created
   openModal("authModal");
 }
@@ -1011,6 +1045,7 @@ async function onLogin(e) {
   const btn = e.target.querySelector("button[type=submit]");
   btn.disabled = true;
   try {
+    await READY;
     SESSION = await Backend.login($("loginEmail").value, $("loginPass").value);
     e.target.reset();
     if (SESSION.needsCode) { showAuthStep("code"); $("loginCodeInput").value = ""; $("loginCodeInput").focus(); }
@@ -1028,6 +1063,7 @@ async function onSignup(e) {
   const btn = e.target.querySelector("button[type=submit]");
   btn.disabled = true;
   try {
+    await READY;
     SESSION = await Backend.signUpFirstAdmin({ name: $("signName").value.trim(), email, password: p1 });
     e.target.reset();
     afterSignIn();
@@ -1040,6 +1076,7 @@ async function onCode(e) {
   const btn = e.target.querySelector("button[type=submit]");
   btn.disabled = true;
   try {
+    await READY;
     await Backend.submitCode($("loginCodeInput").value);
     SESSION = await Backend.getSession();
     e.target.reset();
@@ -1275,7 +1312,7 @@ async function mutateSetup(changeFn, okText) {
 }
 
 function bindDashboard() {
-  $("dashTabs").addEventListener("click", (e) => {
+  on("dashTabs", "click", (e) => {
     const b = e.target.closest("button[data-tab]");
     if (b) showTab(b.dataset.tab);
   });
@@ -1292,11 +1329,11 @@ function bindDashboard() {
     if (vals.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(vals.email)) { flash("dashMsg", "The school email address is not valid.", true); return; }
     await mutate((c) => { Object.assign(c.settings, vals); }, "Saved. The website is updated.");
   };
-  $("infoForm").addEventListener("submit", saveSettings);
-  $("extraForm").addEventListener("submit", saveSettings);
+  on("infoForm", "submit", saveSettings);
+  on("extraForm", "submit", saveSettings);
 
   // Notices
-  $("noticeForm").addEventListener("submit", async (e) => {
+  on("noticeForm", "submit", async (e) => {
     e.preventDefault();
     const n = { id: uid(), category: $("nCat").value, date: $("nDate").value.trim() || new Date().toLocaleDateString("en-GB"), title: $("nTitle").value.trim(), text: $("nText").value.trim() };
     const form = e.target;
@@ -1304,13 +1341,13 @@ function bindDashboard() {
   });
 
   // Events / News
-  $("eventForm").addEventListener("submit", async (e) => {
+  on("eventForm", "submit", async (e) => {
     e.preventDefault();
     const ev = { id: uid(), title: $("evTitle").value.trim(), date: $("evDate").value, time: $("evTime").value.trim(), text: $("evText").value.trim() };
     const form = e.target;
     if (await mutate((c) => { c.events.push(ev); }, "Event added.")) form.reset();
   });
-  $("newsForm").addEventListener("submit", async (e) => {
+  on("newsForm", "submit", async (e) => {
     e.preventDefault();
     const image = $("nwImage").value.trim();
     if (image && !fileHref(image)) { flash("dashMsg", "Photo must be a file name like science-fair.jpg or a full https:// link.", true); return; }
@@ -1320,19 +1357,19 @@ function bindDashboard() {
   });
 
   // Hall of Fame, Fees, Downloads, Stories
-  $("topperForm").addEventListener("submit", async (e) => {
+  on("topperForm", "submit", async (e) => {
     e.preventDefault();
     const t = { id: uid(), rank: $("tRank").value.trim(), name: $("tName").value.trim(), info: $("tInfo").value.trim(), marks: $("tMarks").value.trim() };
     const form = e.target;
     if (await mutate((c) => { c.toppers.push(t); }, "Added to Hall of Fame.")) form.reset();
   });
-  $("feeForm").addEventListener("submit", async (e) => {
+  on("feeForm", "submit", async (e) => {
     e.preventDefault();
     const f = { id: uid(), level: $("feLevel").value.trim(), admission: $("feAdm").value.trim(), monthly: $("feMonthly").value.trim(), note: $("feNote").value.trim() };
     const form = e.target;
     if (await mutate((c) => { c.fees.push(f); }, "Fee row added.")) form.reset();
   });
-  $("dlForm").addEventListener("submit", async (e) => {
+  on("dlForm", "submit", async (e) => {
     e.preventDefault();
     const link = $("dlLink").value.trim();
     if (!fileHref(link)) { flash("dashMsg", "Enter a file name such as admission-form.pdf (no special characters) or a full link starting with https://", true); return; }
@@ -1340,7 +1377,7 @@ function bindDashboard() {
     const form = e.target;
     if (await mutate((c) => { c.downloads.push(d); }, "Download added.")) form.reset();
   });
-  $("storyForm").addEventListener("submit", async (e) => {
+  on("storyForm", "submit", async (e) => {
     e.preventDefault();
     const s = { id: uid(), name: $("stName").value.trim(), batch: $("stBatch").value.trim(), now: $("stNow").value.trim(), text: $("stText").value.trim() };
     const form = e.target;
@@ -1348,7 +1385,7 @@ function bindDashboard() {
   });
 
   // Vacancies (admin)
-  $("vacForm").addEventListener("submit", async (e) => {
+  on("vacForm", "submit", async (e) => {
     e.preventDefault();
     if (SESSION.role !== "admin") { flash("dashMsg", "Only the admin can add vacancies.", true); return; }
     const v = { id: uid(), subject: $("vcSubject").value.trim(), classes: $("vcClasses").value.trim(), qualification: $("vcQual").value.trim(), details: $("vcText").value.trim() };
@@ -1357,7 +1394,7 @@ function bindDashboard() {
   });
 
   // Exams (admin)
-  $("examForm").addEventListener("submit", async (e) => {
+  on("examForm", "submit", async (e) => {
     e.preventDefault();
     if (SESSION.role !== "admin") { flash("dashMsg", "Only the admin can create exams.", true); return; }
     const ex = { id: uid(), name: $("exName").value.trim(), published: false };
@@ -1366,7 +1403,7 @@ function bindDashboard() {
   });
 
   // Marks (teacher / admin)
-  $("markForm").addEventListener("submit", async (e) => {
+  on("markForm", "submit", async (e) => {
     e.preventDefault();
     const examId = $("mkExam").value;
     if (!examId) { flash("dashMsg", "There is no exam yet. The admin must create one first.", true); return; }
@@ -1387,17 +1424,17 @@ function bindDashboard() {
       await loadResultList();
     } catch (err) { flash("dashMsg", friendlyError(err), true); }
   });
-  $("vwExam").addEventListener("change", loadResultList);
-  $("resultFilter").addEventListener("input", renderResultList);
+  on("vwExam", "change", loadResultList);
+  on("resultFilter", "input", renderResultList);
 
   // Staff (admin)
-  $("sfRole").addEventListener("change", () => {
+  on("sfRole", "change", () => {
     const teacher = $("sfRole").value === "teacher";
     $("sfSubjectWrap").classList.toggle("hidden", !teacher);
     $("sfSubject").required = teacher;
   });
-  $("genPassBtn").addEventListener("click", () => { $("sfPass").value = genPassword(); });
-  $("staffForm").addEventListener("submit", async (e) => {
+  on("genPassBtn", "click", () => { $("sfPass").value = genPassword(); });
+  on("staffForm", "submit", async (e) => {
     e.preventDefault();
     if (!SESSION || SESSION.role !== "admin") { flash("dashMsg", "Only an admin can add staff.", true); return; }
     const role = $("sfRole").value;
@@ -1426,21 +1463,21 @@ Use "Forgot password?" on the login form if you want to choose your own password
     } catch (err) { flash("dashMsg", friendlyError(err), true); }
     btn.disabled = false;
   });
-  $("copyCredBtn").addEventListener("click", async () => {
+  on("copyCredBtn", "click", async () => {
     const ta = $("credText");
     try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand("copy"); }
     flash("dashMsg", "Copied. Now paste it into a message to the teacher.");
   });
-  $("shareCredBtn").addEventListener("click", () => { window.open("https://wa.me/?text=" + encodeURIComponent($("credText").value), "_blank"); });
-  $("hideCredBtn").addEventListener("click", () => { $("credText").value = ""; $("credBox").classList.add("hidden"); });
-  $("copyCodeBtn").addEventListener("click", async () => {
+  on("shareCredBtn", "click", () => { window.open("https://wa.me/?text=" + encodeURIComponent($("credText").value), "_blank"); });
+  on("hideCredBtn", "click", () => { $("credText").value = ""; $("credBox").classList.add("hidden"); });
+  on("copyCodeBtn", "click", async () => {
     const code = $("liveCode").dataset.code || "";
     if (!code) return;
     try { await navigator.clipboard.writeText(code); flash("dashMsg", "Code copied. It changes in a few seconds."); } catch (e) { /* ignore */ }
   });
 
   // Clicks inside the dashboard: delete / publish / reset (event delegation)
-  $("dashModal").addEventListener("click", async (e) => {
+  on("dashModal", "click", async (e) => {
     const reset = e.target.closest("[data-reset]");
     if (reset) {
       try { await Backend.resetPassword(reset.dataset.reset); flash("dashMsg", "Password reset link sent to " + reset.dataset.reset + "."); }
@@ -1499,11 +1536,19 @@ Use "Forgot password?" on the login form if you want to choose your own password
    12. PAGE SETUP
    ========================================================= */
 document.addEventListener("DOMContentLoaded", async () => {
-  initHeroSlideshow();
-  renderGallery("all");
-  initGalleryFilters();
-  renderAll();            // shows defaults instantly
-  bindDashboard();
+  // Start the staff backend first. Menus and buttons never depend on it.
+  Backend = USE_FIREBASE ? FirebaseBackend : LocalBackend;
+  READY = Promise.resolve().then(() => Backend.init()).then(() => true).catch((err) => {
+    console.error(err);
+    INIT_ERROR = friendlyError(err);
+    Backend = brokenBackend(INIT_ERROR);
+    return false;
+  });
+
+  safe(initHeroSlideshow);
+  safe(() => renderGallery("all"));
+  safe(initGalleryFilters);
+  safe(renderAll);        // shows defaults instantly
 
   // Mobile menu (closes after tapping a link)
   const menuBtn = $("mobileMenuBtn");
@@ -1547,6 +1592,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("forgotLink")?.addEventListener("click", onForgot);
   $("cancelCodeBtn")?.addEventListener("click", onLogout);
   $("logoutBtn")?.addEventListener("click", onLogout);
+  safe(bindDashboard);   // a problem inside the dashboard can never break the menu or login
 
   // FAQ accordion
   document.querySelectorAll(".faq-q").forEach((q) => q.addEventListener("click", () => q.parentElement.classList.toggle("open")));
@@ -1607,9 +1653,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     sendViaWhatsApp(msg, "careerSuccess", e.target);
   });
 
-  // ---- Start the backend, load live content, restore staff session ----
-  Backend = USE_FIREBASE ? FirebaseBackend : LocalBackend;
-  try { await Backend.init(); } catch (err) { console.error(err); Backend = null; return; }
+  // ---- Wait for the backend, load live content, restore the staff session ----
+  const started = await READY;
+  if (!started) { updateStaffButtons(); return; }
   try { CONTENT = normalize(await Backend.loadContent()); SETUP = normalizeSetup(await Backend.loadSetup()); renderAll(); }
   catch (err) { console.error("Could not load site content:", err); }
   try { SESSION = await Backend.getSession(); } catch (err) { console.error(err); SESSION = null; }
