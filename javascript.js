@@ -17,6 +17,11 @@ const FIREBASE_CONFIG = {
 };
 const USE_FIREBASE = !!FIREBASE_CONFIG.apiKey;
 
+// Setup reminders on the login window and dashboard (the "Demo mode" and "Firebase is not set up" notes).
+// false = hidden (clean look).  true = show them while you are still testing.
+// Real errors, such as the staff system failing to start, are always shown.
+const SHOW_SETUP_WARNINGS = false;
+
 const SITE_VERSION = 4;          // index.html and javascript.js must have the same version
 window.NE_SITE_VERSION = SITE_VERSION;
 
@@ -977,7 +982,7 @@ function flash(id, text, isError = false) {
 
 function modeBannerText() {
   if (Backend && Backend.mode === "broken") return "The staff system could not start: " + INIT_ERROR;
-  return Backend && Backend.mode === "local"
+  return SHOW_SETUP_WARNINGS && Backend && Backend.mode === "local"
     ? "Demo mode: data is saved only in this browser, so other visitors will NOT see it. Add your Firebase details in javascript.js to go live."
     : "";
 }
@@ -1015,7 +1020,7 @@ async function openAuth() {
   let text = "", level = "warn";
   if (Backend.mode === "broken") { text = "The staff system could not start: " + INIT_ERROR; level = "error"; }
   else if (problem) { text = problem; level = "error"; }
-  else if (Backend.mode === "local") {
+  else if (Backend.mode === "local" && SHOW_SETUP_WARNINGS) {
     if (publicHost) {
       text = "⚠ Firebase is not set up on this website yet. Accounts created now exist ONLY in this browser, so other phones and computers cannot log in, and every device can create its own admin. Finish the Firebase setup first, then log in again.";
       level = "error";
@@ -1024,7 +1029,8 @@ async function openAuth() {
   banner.className = "form-alert " + level + (text ? "" : " hidden");
   banner.textContent = text;
 
-  if ($("sysStatus")) {
+  if ($("sysStatus")) $("sysStatus").textContent = "";
+  if ($("sysStatus") && SHOW_SETUP_WARNINGS) {
     const modeLabel = Backend.mode === "firebase" ? "Live (Firebase)" : Backend.mode === "local" ? "Demo (this browser only)" : "Not started";
     $("sysStatus").textContent = `Mode: ${modeLabel} • Admin account: ${problem || Backend.mode === "broken" ? "unknown" : exists ? "exists" : "not created yet"} • Version ${SITE_VERSION}`;
   }
