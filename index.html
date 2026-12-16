@@ -453,7 +453,7 @@
         <p>Clear fees for every class. Ask the office about merit scholarships and concessions.</p>
       </div>
       <div id="feeWrap"></div>
-      <p class="fee-note">Fees may change. Please confirm the latest amounts with the school office.</p>
+      <p class="fee-note" id="feeNote">Fees may change. Please confirm the latest amounts with the school office.</p>
     </div>
   </section>
 
@@ -564,28 +564,30 @@
       <div class="section-header center">
         <span class="section-tag">CAREERS</span>
         <h2>Teach With Us</h2>
-        <p>Caring, qualified teachers are always welcome. Send your details and the school will contact you.</p>
+        <p>When the school needs a teacher, the open positions are listed here. Choose a position and apply in a minute.</p>
       </div>
-      <div class="form-card">
-        <div class="careers-closed hidden" id="careersClosed">
-          <h3>We are not hiring right now</h3>
-          <p id="careersClosedMsg"></p>
-        </div>
+
+      <div class="vacancy-grid hidden" id="vacancyGrid"></div>
+
+      <div class="form-card hidden" id="careerCard">
+        <h3>Apply for a position</h3>
         <form id="careerForm">
+          <div class="form-group"><label for="cvPosition">Position *</label><select id="cvPosition" required></select></div>
           <div class="form-row">
-            <div class="form-group"><label for="cvName">Full name *</label><input type="text" id="cvName" required /></div>
-            <div class="form-group"><label for="cvPhone">Mobile / WhatsApp *</label><input type="tel" id="cvPhone" required placeholder="03XX-XXXXXXX" /></div>
+            <div class="form-group"><label for="cvName">Full name *</label><input type="text" id="cvName" required autocomplete="name" /></div>
+            <div class="form-group"><label for="cvPhone">Mobile / WhatsApp *</label><input type="tel" id="cvPhone" required placeholder="03XX-XXXXXXX" autocomplete="tel" /></div>
           </div>
           <div class="form-row">
-            <div class="form-group"><label for="cvSubject">Subject / position *</label><input type="text" id="cvSubject" required placeholder="e.g. Physics teacher" /></div>
             <div class="form-group"><label for="cvQual">Qualification *</label><input type="text" id="cvQual" required placeholder="e.g. M.Sc Physics" /></div>
+            <div class="form-group"><label for="cvExp">Teaching experience</label><input type="text" id="cvExp" placeholder="e.g. 3 years" /></div>
           </div>
-          <div class="form-group"><label for="cvExp">Teaching experience</label><input type="text" id="cvExp" placeholder="e.g. 3 years" /></div>
           <div class="form-group"><label for="cvMsg">Anything else (optional)</label><textarea id="cvMsg"></textarea></div>
           <button type="submit" class="btn btn-navy btn-block">Send application on WhatsApp</button>
           <div id="careerSuccess" class="form-alert hidden"></div>
         </form>
       </div>
+
+      <div id="careersClosed"></div>
     </div>
   </section>
 
@@ -694,9 +696,12 @@
     <div class="modal-box">
       <div class="modal-head"><h3>Check Result by Roll No.</h3><button type="button" class="modal-close" data-close="resultModal" aria-label="Close">&times;</button></div>
       <div class="modal-body">
-        <p class="modal-sub">Enter the student's roll number to view the result.</p>
+        <p class="modal-sub">Choose the exam, then enter the student's roll number.</p>
+        <label for="examSelect">Exam</label>
+        <select id="examSelect"></select>
+        <label for="rollInput">Roll number</label>
         <div class="search-bar">
-          <input type="text" id="rollInput" placeholder="e.g. 101" inputmode="numeric" />
+          <input type="text" id="rollInput" placeholder="e.g. 101" autocomplete="off" />
           <button type="button" class="btn btn-navy" id="searchRollBtn">Search</button>
         </div>
         <div id="resultOutput"></div>
@@ -713,7 +718,7 @@
         <h4>What we collect</h4>
         <p>This website does not keep personal details of visitors. When you use the admission, contact or careers form, what you type is sent to the school office through your own WhatsApp (or email) app. It is not stored on this website.</p>
         <h4>Staff accounts</h4>
-        <p>School staff sign in with their Google account. We only check that the Gmail address has been approved by the school admin. We never see Gmail passwords.</p>
+        <p>School staff log in with the Gmail address and password given by the school admin, plus a short access code. Only approved staff can add or change information on this website.</p>
         <h4>Results and notices</h4>
         <p>Results are shown by roll number and contain only the information the school chooses to publish. To correct or remove any information, please contact the school office.</p>
         <h4>Third-party services</h4>
@@ -749,26 +754,40 @@
       <div class="modal-body">
         <div id="authBanner" class="form-alert warn hidden"></div>
 
-        <!-- Live mode: real Google sign-in (Gmail + its own password, handled by Google) -->
-        <div id="googleBox">
-          <p class="modal-sub" id="authIntro"></p>
-          <button type="button" class="btn btn-google btn-block btn-lg" id="googleBtn">
-            <span class="g-logo" aria-hidden="true">G</span>
-            <span id="googleBtnText">Continue with Google</span>
-          </button>
-          <p class="auth-note">You will choose your Gmail account in a Google window. The school website never sees your Gmail password.</p>
-        </div>
+        <!-- Step 1: login -->
+        <form id="loginForm" autocomplete="on">
+          <p class="modal-sub">Admins and teachers: log in with the Gmail and password given by the school admin.</p>
+          <label for="loginEmail">Gmail address</label>
+          <input type="email" id="loginEmail" required autocomplete="username" inputmode="email" placeholder="name@gmail.com" />
+          <label for="loginPass">Password</label>
+          <input type="password" id="loginPass" required autocomplete="current-password" />
+          <div class="modal-actions"><button type="submit" class="btn btn-navy btn-block">Login</button></div>
+          <p class="auth-switch"><a href="#" id="forgotLink">Forgot password?</a></p>
+        </form>
 
-        <!-- Demo mode only (no Firebase yet) -->
-        <form id="demoForm" class="hidden" autocomplete="off">
-          <p class="modal-sub">Demo mode has no real Google check. Enter a Gmail address to test the dashboard.</p>
-          <label for="demoEmail">Gmail address</label>
-          <input type="email" id="demoEmail" required placeholder="name@gmail.com" />
-          <div id="demoNameWrap" class="hidden">
-            <label for="demoName">Your name</label>
-            <input type="text" id="demoName" />
+        <!-- Only shown while NO admin exists yet -->
+        <form id="signupForm" class="hidden" autocomplete="off">
+          <p class="modal-sub">Create the first admin account. This works only once. After that, new accounts can be added only by an admin inside the dashboard.</p>
+          <label for="signName">Your full name</label>
+          <input type="text" id="signName" required autocomplete="name" />
+          <label for="signEmail">Gmail address</label>
+          <input type="email" id="signEmail" required inputmode="email" placeholder="name@gmail.com" />
+          <label for="signPass">Password (min 6 characters)</label>
+          <input type="password" id="signPass" required minlength="6" autocomplete="new-password" />
+          <label for="signPass2">Confirm password</label>
+          <input type="password" id="signPass2" required minlength="6" autocomplete="new-password" />
+          <div class="modal-actions"><button type="submit" class="btn btn-gold btn-block">Create admin account</button></div>
+        </form>
+
+        <!-- Step 2 (teachers): the 6-digit code that changes every 60 seconds -->
+        <form id="codeForm" class="hidden" autocomplete="off">
+          <p class="modal-sub">Enter the 6-digit access code shown on the admin's screen. It changes every 60 seconds, so type it quickly.</p>
+          <label for="loginCodeInput">Access code</label>
+          <input type="text" id="loginCodeInput" class="code-input" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="••••••" />
+          <div class="modal-actions">
+            <button type="submit" class="btn btn-navy btn-block">Verify &amp; continue</button>
+            <button type="button" class="btn btn-outline-navy btn-block" id="cancelCodeBtn">Cancel</button>
           </div>
-          <div class="modal-actions"><button type="submit" class="btn btn-navy btn-block" id="demoBtn">Continue (demo)</button></div>
         </form>
 
         <div id="authMsg" class="form-alert hidden"></div>
@@ -791,16 +810,17 @@
       </div>
 
       <div class="dash-tabs" id="dashTabs">
-        <button type="button" class="active" data-tab="tabInfo">School Info &amp; Status</button>
-        <button type="button" data-tab="tabExtras">Website Extras</button>
+        <button type="button" class="active" data-tab="tabInfo">School Info</button>
+        <button type="button" data-tab="tabResults">Results</button>
         <button type="button" data-tab="tabNotices">Notices</button>
         <button type="button" data-tab="tabNews">News &amp; Events</button>
-        <button type="button" data-tab="tabResults">Results</button>
         <button type="button" data-tab="tabToppers">Hall of Fame</button>
         <button type="button" data-tab="tabFees">Fees</button>
         <button type="button" data-tab="tabDownloads">Downloads</button>
-        <button type="button" data-tab="tabStories">Success Stories</button>
-        <button type="button" data-tab="tabTeachers" class="admin-only hidden">Teachers</button>
+        <button type="button" data-tab="tabStories">Stories</button>
+        <button type="button" data-tab="tabExtras">Extras</button>
+        <button type="button" data-tab="tabVacancies" class="admin-only hidden">Vacancies</button>
+        <button type="button" data-tab="tabStaff" class="admin-only hidden">Staff</button>
       </div>
 
       <div class="modal-body dash-body">
@@ -876,10 +896,9 @@
             <label for="xVideo">School video link (YouTube)</label>
             <input type="text" id="xVideo" data-skey="videoUrl" placeholder="https://www.youtube.com/watch?v=..." />
 
-            <h4 class="dash-h">Careers (teacher applications)</h4>
-            <label for="xCareers">Applications are</label>
-            <select id="xCareers" data-skey="careersStatus"><option value="open">Open</option><option value="closed">Closed</option></select>
-            <label for="xCareersMsg">Message shown when closed</label>
+            <h4 class="dash-h">Careers</h4>
+            <p class="dash-help">Open positions are added by the admin in the Vacancies tab.</p>
+            <label for="xCareersMsg">Message shown when there are no vacancies</label>
             <textarea id="xCareersMsg" data-skey="careersMessage"></textarea>
 
             <h4 class="dash-h">Number counters</h4>
@@ -957,30 +976,39 @@
 
         <!-- Results -->
         <div class="dash-pane" id="tabResults">
-          <form id="resultForm">
-            <h4 class="dash-h">Add or update one result</h4>
+          <div class="admin-only hidden">
+            <form id="examForm">
+              <h4 class="dash-h">Exams (admin)</h4>
+              <p class="dash-help">Create each exam here and give it a name, for example “Annual Exam 2026”. Teachers can add marks only for exams you create. An exam stays hidden from visitors until you press Publish.</p>
+              <label for="exName">Exam name *</label>
+              <input type="text" id="exName" required placeholder="e.g. Annual Exam 2026" />
+              <div class="modal-actions"><button type="submit" class="btn btn-navy">Create exam</button></div>
+            </form>
+            <div id="dashExamList" class="dash-list"></div>
+          </div>
+
+          <form id="markForm">
+            <h4 class="dash-h">Add subject marks</h4>
+            <p class="dash-help" id="markHelp"></p>
             <div class="dash-grid">
-              <div><label for="rRoll">Roll No. *</label><input type="text" id="rRoll" required /></div>
-              <div><label for="rName">Student name *</label><input type="text" id="rName" required /></div>
-              <div><label for="rFather">Father's name</label><input type="text" id="rFather" /></div>
-              <div><label for="rClass">Class / group *</label><input type="text" id="rClass" required placeholder="e.g. 10th Science" /></div>
-              <div><label for="rExam">Exam *</label><input type="text" id="rExam" required placeholder="e.g. SSC Part-II Annual" /></div>
-              <div><label for="rPosition">Position (optional)</label><input type="text" id="rPosition" placeholder="e.g. 1st in School" /></div>
-              <div><label for="rObtained">Marks obtained *</label><input type="number" id="rObtained" required min="0" step="any" /></div>
-              <div><label for="rTotal">Total marks *</label><input type="number" id="rTotal" required min="1" step="any" /></div>
+              <div><label for="mkExam">Exam *</label><select id="mkExam" required></select></div>
+              <div><label for="mkClass">Class / group *</label><input type="text" id="mkClass" required list="classList" placeholder="e.g. 10th Science" /></div>
+              <div><label for="mkSubject">Subject *</label><input type="text" id="mkSubject" required list="subjectList" /></div>
+              <div><label for="mkTotal">Total marks *</label><input type="number" id="mkTotal" required min="1" step="any" inputmode="decimal" /></div>
+              <div><label for="mkRoll">Roll No. *</label><input type="text" id="mkRoll" required autocomplete="off" /></div>
+              <div><label for="mkName">Student name *</label><input type="text" id="mkName" required autocomplete="off" /></div>
+              <div><label for="mkFather">Father's name</label><input type="text" id="mkFather" autocomplete="off" /></div>
+              <div><label for="mkObtained">Marks obtained *</label><input type="number" id="mkObtained" required min="0" step="any" inputmode="decimal" /></div>
             </div>
-            <div class="modal-actions"><button type="submit" class="btn btn-navy">Save result</button></div>
+            <p class="dash-help">After saving, the exam, class, subject and total marks stay filled so you can enter the next student quickly.</p>
+            <div class="modal-actions"><button type="submit" class="btn btn-navy">Save marks</button></div>
           </form>
 
-          <form id="csvForm">
-            <h4 class="dash-h">Add many results at once</h4>
-            <p class="modal-sub">One student per line: <code>roll,name,father,class,exam,obtained,total,position</code> (position is optional).</p>
-            <textarea id="rCsv" placeholder="104,Ali Raza,Tariq Mahmood,10th Science,SSC Part-II Annual,980,1100,"></textarea>
-            <div class="modal-actions"><button type="submit" class="btn btn-outline-navy">Import lines</button></div>
-          </form>
-
-          <h4 class="dash-h">Saved results <span class="count-pill" id="resultCount"></span></h4>
-          <input type="text" id="resultFilter" placeholder="Filter by roll no. or name…" />
+          <h4 class="dash-h">Saved marks <span class="count-pill" id="resultCount"></span></h4>
+          <div class="dash-grid">
+            <div><label for="vwExam">Exam</label><select id="vwExam"></select></div>
+            <div><label for="resultFilter">Search</label><input type="text" id="resultFilter" placeholder="Roll no. or name…" /></div>
+          </div>
           <div id="dashResultList" class="dash-list"></div>
         </div>
 
@@ -1056,21 +1084,56 @@
           <div id="dashStoryList" class="dash-list"></div>
         </div>
 
-        <!-- Teachers (admin only) -->
-        <div class="dash-pane" id="tabTeachers">
-          <form id="teacherForm">
-            <h4 class="dash-h">Add a teacher</h4>
+        <!-- Vacancies (admin only) -->
+        <div class="dash-pane" id="tabVacancies">
+          <form id="vacForm">
+            <h4 class="dash-h">Add a teaching vacancy</h4>
+            <p class="dash-help">Choose the subject and the classes that need a teacher. It appears under Careers → Teach With Us, where visitors can apply.</p>
             <div class="dash-grid">
-              <div><label for="tcName">Teacher name *</label><input type="text" id="tcName" required /></div>
-              <div><label for="tcSubject">Subject / role</label><input type="text" id="tcSubject" placeholder="e.g. Physics" /></div>
-              <div><label for="tcEmail">Teacher's Gmail address *</label><input type="email" id="tcEmail" required placeholder="name@gmail.com" /></div>
+              <div><label for="vcSubject">Subject *</label><input type="text" id="vcSubject" required list="subjectList" placeholder="e.g. Physics" /></div>
+              <div><label for="vcClasses">For class *</label><input type="text" id="vcClasses" required list="classList" placeholder="e.g. Class 9–10 (Matric)" /></div>
             </div>
-            <div class="modal-actions"><button type="submit" class="btn btn-navy">Add teacher</button></div>
+            <label for="vcQual">Qualification needed (optional)</label>
+            <input type="text" id="vcQual" placeholder="e.g. M.Sc Physics, B.Ed preferred" />
+            <label for="vcText">More details (optional)</label>
+            <textarea id="vcText"></textarea>
+            <div class="modal-actions"><button type="submit" class="btn btn-navy">Add vacancy</button></div>
+          </form>
+          <h4 class="dash-h">Open vacancies</h4>
+          <div id="dashVacList" class="dash-list"></div>
+        </div>
+
+        <!-- Staff (admin only) -->
+        <div class="dash-pane" id="tabStaff">
+          <div class="code-card">
+            <div class="code-label">Staff access code</div>
+            <div class="code-digits" id="liveCode" data-code="">------</div>
+            <div class="code-bar"><span id="codeBar"></span></div>
+            <div class="code-meta"><span id="codeTimer">Loading…</span><button type="button" class="btn btn-gold btn-sm" id="copyCodeBtn">Copy</button></div>
+            <p class="dash-help">After a teacher enters their Gmail and password, they must type this code. It changes every 60 seconds and works only while this tab is open. Read it out to the teacher when they are ready to log in.</p>
+          </div>
+
+          <form id="staffForm">
+            <h4 class="dash-h">Add a teacher or another admin</h4>
+            <div class="dash-grid">
+              <div><label for="sfRole">Role *</label><select id="sfRole"><option value="teacher">Teacher</option><option value="admin">Admin</option></select></div>
+              <div><label for="sfName">Full name *</label><input type="text" id="sfName" required /></div>
+              <div><label for="sfEmail">Gmail address *</label><input type="email" id="sfEmail" required inputmode="email" placeholder="name@gmail.com" /></div>
+              <div id="sfSubjectWrap"><label for="sfSubject">Subject *</label><input type="text" id="sfSubject" required list="subjectList" placeholder="e.g. Physics" /></div>
+              <div>
+                <label for="sfPass">Password / code (min 6) *</label>
+                <div class="code-row">
+                  <input type="text" id="sfPass" required minlength="6" autocomplete="off" />
+                  <button type="button" class="btn btn-outline-navy btn-sm" id="genPassBtn">Generate</button>
+                </div>
+              </div>
+            </div>
+            <div class="modal-actions"><button type="submit" class="btn btn-navy">Add person</button></div>
           </form>
 
           <div id="credBox" class="cred-box hidden">
-            <h4 class="dash-h">Message for the teacher</h4>
-            <p class="modal-sub">Send this to the teacher. They sign in with their own Gmail and Google password; you never see it.</p>
+            <h4 class="dash-h">Message for the new person</h4>
+            <p class="modal-sub">Send this message to them. After you close this box, the password cannot be shown again.</p>
             <textarea id="credText" readonly></textarea>
             <div class="modal-actions">
               <button type="button" class="btn btn-navy btn-sm" id="copyCredBtn">Copy</button>
@@ -1079,12 +1142,23 @@
             </div>
           </div>
 
-          <h4 class="dash-h">Teachers <span class="count-pill" id="teacherCount"></span></h4>
-          <div id="dashTeacherList" class="dash-list"></div>
+          <h4 class="dash-h">Staff <span class="count-pill" id="staffCount"></span></h4>
+          <div id="dashStaffList" class="dash-list"></div>
         </div>
       </div>
     </div>
   </div>
+
+  <datalist id="subjectList">
+    <option value="Urdu"></option><option value="English"></option><option value="Mathematics"></option><option value="General Science"></option>
+    <option value="Physics"></option><option value="Chemistry"></option><option value="Biology"></option><option value="Computer Science"></option>
+    <option value="Islamiyat"></option><option value="Pakistan Studies"></option><option value="Social Studies"></option><option value="Pashto"></option>
+    <option value="Nazra Quran"></option><option value="Drawing"></option>
+  </datalist>
+  <datalist id="classList">
+    <option value="Playgroup – Prep"></option><option value="Class 1–5 (Primary)"></option><option value="Class 6–8 (Middle)"></option>
+    <option value="Class 9–10 (Matric)"></option><option value="All classes"></option>
+  </datalist>
 
   <!-- Firebase (used only when you fill FIREBASE_CONFIG in javascript.js) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
