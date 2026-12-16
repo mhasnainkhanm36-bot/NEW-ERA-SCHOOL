@@ -9,13 +9,14 @@
   <meta property="og:description" content="Playgroup to Matric on GT Road, Hakimabad, Nowshera." />
   <meta property="og:image" content="logo.png" />
   <meta name="theme-color" content="#0A2259" />
+  <meta name="site-version" content="4" />
   <link rel="icon" href="logo.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
 
@@ -791,6 +792,7 @@
         </form>
 
         <div id="authMsg" class="form-alert hidden"></div>
+        <p class="sys-status" id="sysStatus"></p>
       </div>
     </div>
   </div>
@@ -1164,6 +1166,17 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="javascript.js"></script>
+  <script>
+    // Shows a red notice if javascript.js is missing, misnamed or an old version
+    window.addEventListener("load", function () {
+      if (window.NE_SITE_VERSION !== 4) {
+        var d = document.createElement("div");
+        d.setAttribute("style", "position:fixed;left:0;right:0;top:0;z-index:99999;background:#b91c1c;color:#fff;padding:12px 16px;font:600 14px/1.4 Arial,sans-serif;text-align:center");
+        d.textContent = "The website script did not load or is an old version. Upload index.html, style.css and javascript.js together (the file must be named javascript.js), then press Ctrl+F5.";
+        document.body.appendChild(d);
+      }
+    });
+  </script>
+  <script src="javascript.js?v=4"></script>
 </body>
 </html>
