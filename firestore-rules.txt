@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function staffPath(uid) { return /databases/$(database)/documents/staff/$(uid); }
+    function isAdmin() {
+      return signedIn() && exists(staffPath(request.auth.uid)) &&
+             get(staffPath(request.auth.uid)).data.role == 'admin';
+    }
+    function hasSession() {
+      return exists(/databases/$(database)/documents/sessions/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/sessions/$(request.auth.uid)).data.createdAt + duration.value(12, 'h') > request.time;
+    }
+    function isTeacher() {
+      return signedIn() && exists(staffPath(request.auth.uid)) &&
+             get(staffPath(request.auth.uid)).data.role == 'teacher' && hasSession();
+    }
+    function isStaff() { return isAdmin() || isTeacher(); }
+    function codeDoc() { return get(/databases/$(database)/documents/meta/loginCode).data; }
+
+    match /meta/admin {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid &&
+        existsAfter(staffPath(request.auth.uid)) &&
+        getAfter(staffPath(request.auth.uid)).data.role == 'admin';
+      allow update, delete: if false;
+    }
+    match /meta/loginCode { allow read, write: if isAdmin(); }
+
+    match /staff/{id} {
+      allow read: if signedIn() && (request.auth.uid == id || isAdmin());
+      allow create: if isAdmin() ||
+        (signedIn() && request.auth.uid == id && request.resource.data.role == 'admin' &&
+         !exists(/databases/$(database)/documents/meta/admin) &&
+         getAfter(/databases/$(database)/documents/meta/admin).data.uid == request.auth.uid);
+      allow update: if isAdmin();
+      allow delete: if isAdmin() && id != request.auth.uid &&
+        id != get(/databases/$(database)/documents/meta/admin).data.uid;
+    }
+
+    match /sessions/{id} {
+      allow read: if signedIn() && request.auth.uid == id;
+      allow create, update: if signedIn() && request.auth.uid == id &&
+        exists(staffPath(id)) && get(staffPath(id)).data.role == 'teacher' &&
+        request.resource.data.keys().hasOnly(['code', 'createdAt']) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.code == codeDoc().code &&
+        request.time < codeDoc().issuedAt + duration.value(70, 's');
+      allow delete: if signedIn() && (request.auth.uid == id || isAdmin());
+    }
+
+    match /site/content { allow read: if true; allow write: if isStaff(); }
+    match /site/setup   { allow read: if true; allow write: if isAdmin(); }
+
+    match /results/{docId} {
+      allow get: if true;
+      allow list: if isStaff();
+      allow create, update, delete: if isStaff();
+    }
+  }
+}
