@@ -797,6 +797,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .code-digits { font-size: 2rem; }
 }
 
+.sys-status { margin-top: 14px; font-size: 0.72rem; color: var(--text-muted); text-align: center; opacity: 0.85; }
+
 /* ---------- Print (result card only) ---------- */
 @media print {
   body * { visibility: hidden; }
